@@ -11,6 +11,7 @@ from src.main.api.models.transfer_request import TransferRequest
 from src.main.api.specs.request_specs import RequestSpecs
 from src.main.api.specs.response_specs import ResponseSpecs
 from src.main.api.steps.base_steps import BaseSteps
+from src.main.api.foundation.requesters.crud_requester import CrudRequester
 
 
 class UserSteps(BaseSteps):
@@ -33,6 +34,17 @@ class UserSteps(BaseSteps):
         ).post(deposit_request)
         return response
 
+    def deposit_invalid(self, deposit_request: DepositRequest, create_user_request):
+        response = CrudRequester(
+            RequestSpecs.auth_headers(
+                username=create_user_request.username,
+                password=create_user_request.password
+            ),
+            Endpoint.DEPOSIT,
+            ResponseSpecs.request_bad()
+        ).post(deposit_request)
+        return response
+
     def transfer(self, transfer_request: TransferRequest, create_user_request):
         response = ValidateCrudRequester(
             RequestSpecs.auth_headers(
@@ -41,6 +53,17 @@ class UserSteps(BaseSteps):
             ),
             ResponseSpecs.request_ok(),
             Endpoint.TRANSFER
+        ).post(transfer_request)
+        return response
+
+    def transfer_invalid(self, transfer_request: TransferRequest, create_user_request):
+        response = CrudRequester(
+            RequestSpecs.auth_headers(
+                username=create_user_request.username,
+                password=create_user_request.password
+            ),
+            Endpoint.TRANSFER,
+            ResponseSpecs.request_bad(),
         ).post(transfer_request)
         return response
 
@@ -55,6 +78,17 @@ class UserSteps(BaseSteps):
         ).post(credit_request)
         return response
 
+    def credit_invalid(self, credit_request: CreditRequest, create_user_credit_request):
+        response = CrudRequester(
+            RequestSpecs.auth_headers(
+                username=create_user_credit_request.username,
+                password=create_user_credit_request.password
+            ),
+            Endpoint.CREDIT,
+            ResponseSpecs.request_bad(),
+        ).post(credit_request)
+        return response
+
     def credit_repay(self, credit_repay_request: CreditRepayRequest, create_user_credit_request):
         response = ValidateCrudRequester(
             RequestSpecs.auth_headers(
@@ -65,5 +99,17 @@ class UserSteps(BaseSteps):
             Endpoint.CREDIT_REPAY
         ).post(credit_repay_request)
         return response
+
+    def credit_repay_invalid(self, credit_repay_request: CreditRepayRequest, create_user_credit_request):
+        response = CrudRequester(
+            RequestSpecs.auth_headers(
+                username=create_user_credit_request.username,
+                password=create_user_credit_request.password
+            ),
+            Endpoint.CREDIT_REPAY,
+            ResponseSpecs.request_bad(),
+        ).post(credit_repay_request)
+        return response
+
 
 
