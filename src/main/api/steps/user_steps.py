@@ -1,0 +1,69 @@
+from http.client import responses
+
+from src.main.api.fixtures.user_fixture import create_user_request
+from src.main.api.foundation.endpoint import Endpoint
+from src.main.api.foundation.requesters.validated_crud_requester import ValidateCrudRequester
+from src.main.api.models.create_user_request import CreateUserRequest
+from src.main.api.models.credit_repay_request import CreditRepayRequest
+from src.main.api.models.credit_request import CreditRequest
+from src.main.api.models.deposit_request import DepositRequest
+from src.main.api.models.transfer_request import TransferRequest
+from src.main.api.specs.request_specs import RequestSpecs
+from src.main.api.specs.response_specs import ResponseSpecs
+from src.main.api.steps.base_steps import BaseSteps
+
+
+class UserSteps(BaseSteps):
+    def create_account(self, create_user_request: CreateUserRequest):
+        response = ValidateCrudRequester(
+            RequestSpecs.auth_headers(username=create_user_request.username, password=create_user_request.password),
+            ResponseSpecs.request_created(),
+            Endpoint.CREATE_ACCOUNT
+        ).post()
+        return response
+
+    def deposit(self, deposit_request: DepositRequest, create_user_request):
+        response = ValidateCrudRequester(
+            RequestSpecs.auth_headers(
+                username=create_user_request.username,
+                password=create_user_request.password
+            ),
+            ResponseSpecs.request_ok(),
+            Endpoint.DEPOSIT
+        ).post(deposit_request)
+        return response
+
+    def transfer(self, transfer_request: TransferRequest, create_user_request):
+        response = ValidateCrudRequester(
+            RequestSpecs.auth_headers(
+                username=create_user_request.username,
+                password=create_user_request.password
+            ),
+            ResponseSpecs.request_ok(),
+            Endpoint.TRANSFER
+        ).post(transfer_request)
+        return response
+
+    def credit(self, credit_request: CreditRequest, create_user_credit_request):
+        response = ValidateCrudRequester(
+            RequestSpecs.auth_headers(
+                username=create_user_credit_request.username,
+                password=create_user_credit_request.password
+            ),
+            ResponseSpecs.request_created(),
+            Endpoint.CREDIT
+        ).post(credit_request)
+        return response
+
+    def credit_repay(self, credit_repay_request: CreditRepayRequest, create_user_credit_request):
+        response = ValidateCrudRequester(
+            RequestSpecs.auth_headers(
+                username=create_user_credit_request.username,
+                password=create_user_credit_request.password
+            ),
+            ResponseSpecs.request_ok(),
+            Endpoint.CREDIT_REPAY
+        ).post(credit_repay_request)
+        return response
+
+
